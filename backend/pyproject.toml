@@ -1,0 +1,18 @@
+[project]
+name = "tmr-backend"
+version = "0.1.0"
+description = "Real-estate seller-intent prediction backend."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "uvicorn",
+  "sqlalchemy",
+  "psycopg[binary]",
+  "alembic",
+  "pydantic-settings",
+  "lightgbm",
+  "pandas",
+  "scikit-learn",
+  "celery",
+  "redis",
+]
