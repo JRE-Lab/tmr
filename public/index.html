@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TMR — Seller Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--ink:#211C16;--paper:#F4EFE6;--surf:#FBF8F1;--ember:#C45B28;--sage:#5C7A53;--brass:#C79A3A;--hair:#E4DCCC;--muted:#8A8275;--track:#ECE2D2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14px}
+.serif{font-family:'Fraunces',Georgia,serif}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.stamp{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.wrap{margin:0;padding:18px 32px 56px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--hair);padding-bottom:14px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .logo{font-size:23px;font-weight:500}
+.pill{font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:#EAF0E2;color:#3B5132}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.card{background:var(--surf);border:1px solid var(--hair);border-radius:10px;padding:12px 14px;transition:background .15s,border-color .15s,transform .12s,box-shadow .15s}
+.kpi .n{font-size:30px;font-weight:500;margin-top:2px}
+.card.kpi:hover{background:#F0E3D2;border-color:#D9C9A8;transform:translateY(-2px);box-shadow:0 4px 16px rgba(33,28,22,.07);cursor:default}
+.runbtn{background:var(--ember);color:#FBF8F1;border:none;border-radius:8px;padding:9px 17px;font-size:13px;font-family:inherit;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:filter .15s,transform .1s}
+.runbtn:hover{filter:brightness(1.07)}
+.runbtn:active{transform:scale(.97)}
+.runbtn:disabled{opacity:.55;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)!important}}
+.sectitle{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px}
+.sectitle .t{font-size:17px}
+svg.scatter{width:100%;height:auto;display:block}
+.dot{cursor:pointer;transition:r .1s}
+.dot:hover{stroke:var(--ink);stroke-width:1.5}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:6px 8px;border-bottom:1px solid var(--hair)}
+td{padding:8px;border-bottom:1px solid #EFE6D6;font-size:13px}
+tr.lead{cursor:pointer}
+tr.lead:hover{background:#F0E3D2}
+.bars{width:120px}
+.barrow{display:flex;align-items:center;gap:6px;margin:2px 0}
+.barrow .lab{font-size:9px;width:9px}
+.track{flex:1;height:5px;background:var(--track);border-radius:3px;overflow:hidden}
+.fill{height:100%;border-radius:3px}
+.chip{font-size:11px;padding:1px 8px;border-radius:20px;margin:1px 2px 1px 0;display:inline-block}
+.chip.s{background:#EAF0E2;color:#3B5132}
+.chip.e{background:#F6E7DC;color:#8A3B1D}
+.have{display:inline-block;width:9px;height:9px;border-radius:50%}
+.picks{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.pick{flex:1;min-width:200px;background:var(--surf);border:1px solid var(--hair);border-radius:10px;padding:11px 13px;cursor:pointer}
+.pick.primary{border-left:3px solid var(--ember)}
+.pick:hover{background:#F0E3D2}
+#overlay{position:fixed;inset:0;background:rgba(33,28,22,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#overlay.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:440px;max-width:94vw;background:var(--paper);border-left:3px solid var(--ember);transform:translateX(100%);transition:transform .26s cubic-bezier(.22,1,.36,1);z-index:10;overflow-y:auto;padding:18px 20px 40px}
+#drawer.open{transform:translateX(0)}
+.sig{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #EFE6D6}
+.ev{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:12px;color:#6E665A;line-height:1.45;margin-top:2px}
+.close{cursor:pointer;border:1px solid var(--hair);background:var(--surf);border-radius:7px;padding:4px 9px;font-size:13px}
+.ghost{background:none;border:1px solid var(--hair);border-radius:7px;padding:5px 11px;font:inherit;font-size:12px;color:#6E665A;cursor:pointer;transition:background .15s}
+.ghost:hover{background:#F0E3D2}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.97);opacity:0;pointer-events:none;width:900px;max-width:94vw;max-height:88vh;overflow-y:auto;background:var(--paper);border:1px solid var(--hair);border-radius:14px;padding:20px 24px;z-index:11;transition:opacity .2s,transform .2s}
+.modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.band{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}
+.qd{border-radius:8px;padding:10px 11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#6E665A;margin-top:6px}
+.legend span{display:flex;align-items:center;gap:5px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><span class="serif logo">TMR</span><span class="stamp" id="farm">loading…</span></div>
+<div style="display:flex;align-items:center;gap:14px"><span class="stamp" id="lastrun"></span><span class="pill" id="mode">sandbox</span><button class="runbtn" id="runbtn" onclick="runFarm(this)">&#9655;&nbsp;Run farm</button></div>
+</header>
+
+<div class="grid kpis" id="kpis"></div>
+
+<div style="margin-bottom:18px">
+<div class="sectitle"><span class="serif t">Today's picks</span><span class="stamp">top 3 · up to 5/day</span></div>
+<div class="picks" id="picks"></div>
+</div>
+
+<div class="cols">
+<div>
+<div class="card">
+<div class="sectitle"><span class="serif t">Propensity field</span><span class="stamp">traditional × creative</span></div>
+<svg class="scatter" id="scatter" viewBox="0 0 640 360" role="img" aria-label="Scatter of homes by traditional and creative score"></svg>
+<div class="legend" id="legend"></div>
+</div>
+<div class="card" id="guidecard" style="margin-top:16px">
+<div class="sectitle" style="margin-bottom:8px"><span class="serif t">How to read the scores</span><span class="stamp">score guide</span></div>
+<div id="guidebody"></div>
+</div>
+</div>
+<div class="card" style="padding:8px 6px">
+<div class="sectitle" style="padding:4px 8px 6px"><span class="serif t">Ranked leads</span><span class="stamp" id="leadcount"></span></div>
+<div style="overflow-x:auto"><table id="leads"></table></div>
+</div>
+</div>
+</div>
+
+<div id="overlay" onclick="closeAll()"></div>
+<div id="drawer"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const usd = (n) => n == null ? "—" : "$" + Math.round(n).toLocaleString("en-US");
+const qColor = { golden_handcuffs:"#5C7A53", hot_both:"#C79A3A", distress_retail:"#C45B28", cold:"#8A8275" };
+async function api(p){ const r = await fetch(p); if(!r.ok) throw new Error(p+" "+r.status); return r.json(); }
+
+function bar(label, val, color){
+  return `<div class="barrow"><span class="lab mono" style="color:${color}">${label}</span><div class="track"><div class="fill" style="width:${val}%;background:${color}"></div></div><span class="mono" style="font-size:11px;width:20px;text-align:right">${val}</span></div>`;
+}
+function chips(structs){ return (structs||[]).map(s=>`<span class="chip s">${s}</span>`).join(""); }
+
+function renderScatter(scatter){
+  const L=44,R=16,T=16,B=34,W=640,H=360, pw=W-L-R, ph=H-T-B;
+  const x=t=>L+(t/100)*pw, y=c=>T+(1-c/100)*ph, mx=x(50), my=y(50);
+  let s="";
+  s+=`<rect x="${L}" y="${T}" width="${mx-L}" height="${my-T}" fill="#EAF0E2"></rect>`;
+  s+=`<rect x="${mx}" y="${my}" width="${x(100)-mx}" height="${y(0)-my}" fill="#F6E7DC"></rect>`;
+  s+=`<line x1="${mx}" y1="${T}" x2="${mx}" y2="${y(0)}" stroke="#E4DCCC" stroke-dasharray="3 4"></line>`;
+  s+=`<line x1="${L}" y1="${my}" x2="${x(100)}" y2="${my}" stroke="#E4DCCC" stroke-dasharray="3 4"></line>`;
+  s+=`<line x1="${L}" y1="${y(0)}" x2="${x(100)}" y2="${y(0)}" stroke="#8A8275" stroke-width="1.5"></line>`;
+  s+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${y(0)}" stroke="#8A8275" stroke-width="1.5"></line>`;
+  s+=`<text x="${L+8}" y="${T+16}" class="stamp serif" style="font-size:12px;fill:#3B5132">GOLDEN HANDCUFFS</text>`;
+  s+=`<text x="${x(100)-6}" y="${y(0)-8}" text-anchor="end" class="stamp" style="font-size:11px;fill:#8A3B1D">DISTRESS · RETAIL</text>`;
+  s+=`<text x="${mx}" y="${H-6}" text-anchor="middle" class="stamp" style="fill:#6E665A">traditional →</text>`;
+  s+=`<text x="14" y="${my}" text-anchor="middle" transform="rotate(-90 14 ${my})" class="stamp" style="fill:#6E665A">creative →</text>`;
+  for(const d of scatter){
+    const c=qColor[d.quadrant]||"#8A8275";
+    s+=`<g class="dot" onclick="openDrawer('${d.propertyId}')"><circle cx="${x(d.traditional)}" cy="${y(d.creative)}" r="6" fill="${c}"></circle><title>${d.address.line1} — T${d.traditional} · C${d.creative}</title></g>`;
+  }
+  $("scatter").innerHTML=s;
+  $("legend").innerHTML = `<span><span class="have" style="background:#5C7A53"></span>creative</span><span><span class="have" style="background:#C45B28"></span>traditional</span><span><span class="have" style="background:#C79A3A"></span>both</span><span><span class="have" style="background:#8A8275"></span>cold</span>`;
+}
+
+function renderLeads(leads){
+  $("leadcount").textContent = leads.length + " homes";
+  let h="<thead><tr><th>#</th><th>Address</th><th>Est. value</th><th>Traditional</th><th>Creative</th><th>Top signal</th><th>Contact</th><th>Structures</th></tr></thead><tbody>";
+  for(const l of leads){
+    const ph = l.hasPhone?'<span class="have" style="background:#5C7A53" title="phone"></span>':'<span class="have" style="background:#E4DCCC"></span>';
+    const em = l.hasEmail?'<span class="have" style="background:#5C7A53" title="email"></span>':'<span class="have" style="background:#E4DCCC"></span>';
+    h+=`<tr class="lead" onclick="openDrawer('${l.propertyId}')"><td class="mono">${l.rank}</td><td><div class="serif" style="font-size:13px">${l.address.line1}</div><div class="stamp">${l.address.city} ${l.address.zip}</div></td><td class="mono">${usd(l.estimatedValue)}</td><td class="bars">${bar("T",l.traditional,"#C45B28")}</td><td class="bars">${bar("C",l.creative,"#5C7A53")}</td><td>${l.topSignal||"—"}</td><td style="white-space:nowrap">${ph} ${em}</td><td>${chips(l.structures)||"—"}</td></tr>`;
+  }
+  $("leads").innerHTML = h+"</tbody>";
+}
+
+function renderPicks(picks){
+  $("picks").innerHTML = picks.map(p=>`<div class="pick ${p.primary?'primary':''}" onclick="openDrawer('${p.propertyId}')"><div class="serif" style="font-size:14px">${p.address.line1}</div><div class="stamp" style="margin:3px 0">${p.address.city} ${p.address.zip}</div><div style="display:flex;gap:10px;align-items:center"><span class="mono" style="font-size:12px;color:#C45B28">T ${p.traditional}</span><span class="mono" style="font-size:12px;color:#5C7A53">C ${p.creative}</span>${p.contactable?'<span class="chip s">contactable</span>':'<span class="chip e">no contact</span>'}</div></div>`).join("");
+}
+
+async function openDrawer(id){
+  const d = await api("/api/leads/"+id);
+  const lead=d.lead, b=d.breakdown, c=d.contact;
+  const q=d.quality||{confidence:"?",completeness:0,contactable:false};
+  const cc = q.confidence==="high"?["#EAF0E2","#3B5132"]:q.confidence==="medium"?["#F3E7CF","#7A5A12"]:["#EFE6D6","#6E665A"];
+  let factors = b.traditional.factors.map(f=>`<div class="sig"><span style="width:9px;height:9px;border-radius:50%;background:#C79A3A;margin-top:4px;flex-shrink:0"></span><div style="flex:1"><div style="font-size:13px;font-weight:500">${f.label}</div><div class="ev">${f.evidence}</div></div><div style="width:84px;text-align:right;flex-shrink:0"><span class="mono" style="color:#C45B28">+${f.points}</span><div class="track" style="margin-top:4px"><div class="fill" style="width:${Math.round(f.weight*100)}%;background:#C79A3A"></div></div><div class="stamp" style="font-size:9px;margin-top:2px">w ${f.weight.toFixed(2)}</div></div></div>`).join("");
+  if(!factors) factors='<div class="ev" style="padding:8px 0">No traditional signals fired.</div>';
+  let contactHtml = c && (c.phones.length||c.emails.length)
+    ? (c.phones.map(p=>`<div class="mono" style="font-size:13px;margin:3px 0">☎ ${p}</div>`).join("") + c.emails.map(e=>`<div style="font-size:13px;margin:3px 0">✉ ${e}</div>`).join("") + (c.dncFiltered?'<div style="font-size:12px;color:#8A3B1D;margin-top:4px">A number was removed — DNC/TCPA filter.</div>':''))
+    : '<div class="ev">No reachable contact on file.</div>';
+  const brief = d.brief ? `<div class="card" style="margin-top:14px"><div class="stamp" style="margin-bottom:5px">Why now</div><div style="font-size:13px;line-height:1.5">${d.brief.whyNow||""}</div>${d.brief.openingScript?`<div class="stamp" style="margin:9px 0 4px">Opening</div><div class="ev" style="font-style:normal;color:#3A332A">“${d.brief.openingScript}”</div>`:""}</div>` : "";
+  const oStatus = d.outcome?.status;
+  const outcomeSection = `<div class="card" style="margin-top:14px"><div class="stamp" style="margin-bottom:7px">Outcome${oStatus?` · <span style="color:#3B5132;text-transform:none;letter-spacing:0">${oStatus}</span>`:""}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${["contacted","listed","closed","dead"].map(s=>`<button class="ghost" onclick="logOutcome('${lead.propertyId}','${s}')" style="${oStatus===s?'background:#EAF0E2;border-color:#5C7A53;color:#3B5132':''}">${s}</button>`).join("")}</div></div>`;
+  $("drawer").innerHTML = `
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><div class="serif" style="font-size:19px;font-weight:500">${lead.address.line1}</div><div class="stamp" style="margin-top:2px">${(lead.owner.names||[]).join(" & ")} · ${lead.owner.entityType}${lead.owner.absentee?" · absentee":""} · ${lead.address.city} ${lead.address.zip}</div></div><span class="close" onclick="closeDrawer()">✕</span></div>
+   <div style="display:flex;gap:20px;background:var(--surf);border:1px solid var(--hair);border-radius:10px;padding:10px 14px;margin-bottom:14px">
+     <div><div class="mono" style="font-size:24px;color:#C45B28">${lead.scores.traditional}</div><div class="stamp">traditional</div></div>
+     <div><div class="mono" style="font-size:24px;color:#5C7A53">${lead.scores.creative}</div><div class="stamp">creative</div></div>
+     <div style="margin-left:auto;text-align:right"><div class="mono" style="font-size:17px">${usd(lead.property.estimatedValue)}</div><div class="stamp">est. value</div></div>
+   </div>
+   <div style="margin:-4px 0 12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="chip" style="background:${cc[0]};color:${cc[1]}">confidence ${q.confidence} · ${Math.round(q.completeness*100)}% data</span>${q.contactable?'<span class="chip s">contactable</span>':'<span class="chip e">no contact</span>'}</div>
+   <div class="sectitle"><span class="serif t" style="font-size:15px">Score breakdown</span><span class="stamp">auditable</span></div>
+   <div class="mono" style="font-size:11px;color:#6E665A;background:#F3ECDE;border-radius:6px;padding:6px 9px;margin-bottom:2px">traditional = Σ(weights) × ${b.traditional.pointsPerWeight} = ${b.traditional.total}</div>
+   ${factors}
+   ${b.creative.structures.length?`<div class="mono" style="font-size:11px;color:#3B5132;background:#EAF0E2;border-radius:6px;padding:6px 9px;margin:12px 0 4px">creative ${b.creative.total} · ${b.creative.structures.join(", ")}${b.creative.hasLowRateLockIn?" · low locked-in rate":""}</div>`:""}
+   <div class="card" style="margin-top:14px"><div class="stamp" style="margin-bottom:6px">Contact</div>${contactHtml}</div>
+   ${brief}
+   ${outcomeSection}
+  `;
+  $("drawer").classList.add("open"); $("overlay").classList.add("open");
+}
+function closeDrawer(){ $("drawer").classList.remove("open"); $("overlay").classList.remove("open"); }
+function closeAll(){ $("drawer").classList.remove("open"); $("overlay").classList.remove("open"); }
+async function logOutcome(id, status){ try{ await fetch("/api/leads/"+id+"/outcome",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({status})}); openDrawer(id); }catch(e){} }
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeAll(); });
+
+function guideHtml(g){
+  if(!g) return "";
+  const range = (bands,i) => bands[i].min + "–" + (i===0 ? 100 : bands[i-1].min - 1);
+  const tCol = { hot:["#C45B28","#FBF8F1"], warm:["#E6B79A","#7A2E12"], cold:["#E4DCCC","#6E665A"] };
+  const cCol = { golden:["#5C7A53","#FBF8F1"], fits:["#AEC2A4","#2E4326"], retail:["#E4DCCC","#6E665A"] };
+  const tb = g.traditionalBands.map((b,i)=>`<div class="band"><span class="mono" style="background:${(tCol[b.key]||['#E4DCCC'])[0]};color:${(tCol[b.key]||['#6E665A','#6E665A'])[1]};padding:1px 7px;border-radius:4px;font-size:11px">${range(g.traditionalBands,i)}</span><span style="font-weight:500">${b.label}</span><span style="color:#8A8275">— ${b.blurb}</span></div>`).join("");
+  const cl = g.creativeLevels.map(l=>`<div class="band"><span class="mono" style="background:${(cCol[l.key]||['#E4DCCC'])[0]};color:${(cCol[l.key]||['#6E665A','#6E665A'])[1]};padding:1px 7px;border-radius:4px;font-size:11px">${l.min}</span><span style="font-weight:500">${l.label}</span><span style="color:#8A8275">— ${l.blurb}</span></div>`).join("");
+  const q = g.quadrants;
+  const qd = (k,bg,bd,fg) => `<div class="qd" style="background:${bg};border:1px solid ${bd}"><div style="font-size:12.5px;font-weight:500;color:${fg}">${q[k].label}</div><div style="font-size:11.5px;color:${fg};opacity:.9;line-height:1.4;margin-top:2px">${q[k].blurb}</div></div>`;
+  return `
+   <p style="font-size:13px;color:#4A4338;line-height:1.5;margin:0 0 12px">Two independent 0–100 scores answering different questions. A home can be high on one and low on the other — that gap is the whole point.</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+     <div class="card" style="border-top:3px solid #C45B28"><div style="display:flex;align-items:center;gap:7px;margin-bottom:3px"><span style="width:9px;height:9px;border-radius:50%;background:#C45B28"></span><span style="font-weight:500">Traditional</span><span class="mono" style="margin-left:auto;font-size:11px;color:#8A8275">0–100</span></div><div class="ev">How ready is this owner to sell the normal way?</div><div style="margin-top:7px">${tb}</div></div>
+     <div class="card" style="border-top:3px solid #5C7A53"><div style="display:flex;align-items:center;gap:7px;margin-bottom:3px"><span style="width:9px;height:9px;border-radius:50%;background:#5C7A53"></span><span style="font-weight:500">Creative</span><span class="mono" style="margin-left:auto;font-size:11px;color:#8A8275">0–100</span></div><div class="ev">How well does this fit a creative-finance deal?</div><div style="margin-top:7px">${cl}</div></div>
+   </div>
+   <div class="serif" style="font-size:15px;margin:4px 0 7px">Reading them together</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+     ${qd('golden_handcuffs','#EAF0E2','#CFE0C2','#2E4326')}${qd('hot_both','#F3E7CF','#E4CF9E','#7A5A12')}${qd('cold','#F1EFE8','#E0DCCF','#6E665A')}${qd('distress_retail','#F6E7DC','#E6C3A9','#8A3B1D')}
+   </div>
+   <div class="stamp" style="text-align:center;margin-top:6px;color:#A39A88">↑ creative · traditional →</div>
+   <div style="background:#F3ECDE;border-radius:8px;padding:9px 12px;margin-top:12px"><div style="font-size:12px;font-weight:500;margin-bottom:3px">Why you can trust them</div><p style="font-size:11.5px;color:#5A5346;line-height:1.5;margin:0">No black box. Every traditional point traces to a named signal with evidence — open a lead's score breakdown to audit it. Creative reflects the real loan facts. The deal math is computed by tested code; the AI only writes the words around it.</p></div>
+  `;
+}
+
+async function runFarm(btn){
+  const old = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = "Running…";
+  try{ const r = await fetch("/api/runs", { method:"POST" }); if(!r.ok) throw new Error(r.status); await init(); }
+  catch(e){ btn.innerHTML = "Run failed"; setTimeout(()=>{ btn.innerHTML = old; }, 1500); return; }
+  finally{ btn.disabled = false; }
+  btn.innerHTML = old;
+}
+async function init(){
+  try{
+    const [o, leads] = await Promise.all([api("/api/overview"), api("/api/leads")]);
+    $("farm").textContent = (o.run?.farmName||"farm") + " · " + (o.run?.zips||[]).join(" · ");
+    $("mode").textContent = o.run?.dataMode || "sandbox";
+    $("lastrun").textContent = o.run?.startedAt ? "ran " + new Date(o.run.startedAt).toLocaleTimeString() : "";
+    window.__guide = o.guide;
+    $("guidebody").innerHTML = guideHtml(o.guide);
+    $("kpis").innerHTML = [["Scanned",o.counts.scanned],["Scored",o.counts.scored],["Skip-traced",o.counts.contacted],["Golden handcuffs",o.quadrantMix.golden_handcuffs]].map(([k,v])=>`<div class="card kpi"><div class="stamp">${k}</div><div class="n mono">${v}</div></div>`).join("");
+    renderPicks(o.picks);
+    renderScatter(o.scatter);
+    renderLeads(leads);
+  }catch(e){ document.querySelector(".wrap").innerHTML = '<p style="padding:40px">Could not reach the API: '+e.message+'</p>'; }
+}
+init();
+</script>
+</body>
+</html>

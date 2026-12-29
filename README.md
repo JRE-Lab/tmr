@@ -1,94 +1,71 @@
 # TMR
 
-**A predictive real-estate platform that identifies likely home sellers 90 to 365 days before they list.**
+TMR ranks homes by how likely the owner is to sell, and shows the reasons behind every score.
 
-> **Status:** This repository documents TMR's architecture and module layout. The ingestion, feature, and modeling code is being ported in from an earlier prototype; the data model and pipeline below are stable. See the [Roadmap](#roadmap).
+![TMR dashboard with one home open, showing which signals added points to its score](docs/images/lead-detail.png)
 
----
+*Real screenshot with the built-in sample data. The people and homes are made up.*
 
-## Overview
+## Why it matters
 
-TMR aggregates public records, engineers them into features, and scores a **LightGBM** model that estimates how likely a homeowner is to list their property in the next 90 to 365 days. A nightly pipeline rescores the population and re-ranks tiered lead queues, which are served to an agent-facing dashboard.
-
-The model produces four interpretable outputs per property:
-
-- **Seller probability** (will they list in the window)
-- **Readiness** (how prepared the property and owner appear)
-- **Motivation** (signals of a likely reason to move)
-- **Confidence** (model certainty for this record)
-
-## Data sources
-
-Public records only: deed and sales records, mortgages and refinances, building permits, tax liens, divorce filings, and probate filings. See [Data and ethics](#data-and-ethics).
-
-## Tech stack
-
-| Layer | Choice |
-|------|--------|
-| Backend | Python, FastAPI, SQLAlchemy |
-| Database | PostgreSQL 16 |
-| ML | LightGBM, scikit-learn, pandas |
-| Pipeline | Celery + Redis (nightly rescoring) |
-| Frontend | React, Vite, Tailwind |
-
-## Repository layout
-
-```
-tmr/
-├── backend/
-│   ├── app/
-│   │   ├── main.py          FastAPI app
-│   │   ├── api/             leads, scores, health
-│   │   ├── core/            config + db
-│   │   ├── models/          ORM models
-│   │   ├── schemas/         Pydantic schemas
-│   │   ├── ingest/          one module per public-records source
-│   │   ├── features/        feature engineering + registry
-│   │   ├── ml/              train, predict, model (LightGBM)
-│   │   └── workers/         Celery app, nightly tasks, beat schedule
-│   ├── alembic/             migrations
-│   └── tests/
-├── frontend/                React + Vite + Tailwind dashboard
-│   └── src/                 LeadQueue, ScoreCard, FilterBar, Dashboard
-└── docs/                    architecture notes
-```
+Real-estate agents often work from long lists with no idea who to call first. TMR gives them a short, ordered list and explains each entry, so the agent can judge whether it makes sense.
 
 ## How it works
 
-1. Ingest public records per source into PostgreSQL.
-2. Engineer features per property and owner.
-3. Score the LightGBM model for probability, readiness, motivation, and confidence.
-4. Rescore nightly via Celery beat and re-rank tiered lead queues.
-5. Serve ranked leads and per-property breakdowns to the dashboard.
+1. **Load** property records. The sample data has 300 homes around Reno, Nevada.
+2. **Find signals**, such as unpaid taxes, an expired listing or an owner who lives out of state.
+3. **Score** each home twice: once for a normal sale, and once for creative financing, such as taking over a low-rate loan.
+4. **Rank and explain.** Every point traces back to a named signal.
+5. **Record what happened**, so the scores can later be checked against real results.
 
-## Quickstart
+**The AI never sets a number.** Scores and deal maths are plain, tested code. A language model only writes the text around them, and TMR works without one.
+
+It also filters out phone numbers marked do-not-contact, and rejects written text that uses terms on a fair-housing block list. Neither replaces a human or legal review.
+
+| Folder | What is in it |
+|---|---|
+| `src/data` | Property, listing and county record connectors |
+| `src/signals`, `src/scoring` | Signals and scores |
+| `src/deal`, `src/loan` | Deal and loan maths |
+| `src/server`, `web` | API and React dashboard |
+
+## Setup
+
+You need Node.js 20.19 or newer. No accounts or keys are needed for the sample data.
 
 ```bash
-cd backend
-cp .env.example .env
-docker compose up -d            # Postgres + Redis
-pip install -e .
-uvicorn app.main:app --reload   # API
-celery -A app.workers.celery_app worker -B   # nightly rescoring
+git clone https://github.com/JRE-Lab/tmr.git
+cd tmr
+npm install
+npm --prefix web install
+npm --prefix web run build
+npm run serve
 ```
+
+Open http://localhost:3020.
+
+Sign-in is off by default, so the app only accepts connections from your own computer. Set up sign-in using `.env.example` before you let anyone else reach it.
+
+## Status
+
+- **Working and tested:** the full path from sample data to dashboard, deal maths and sign-in.
+- **Not proven:** the signal weights were set by hand. They have not been checked against real sales, so the scores are not a measured prediction.
+- **Not finished:** the live county-records search is a draft, and live data needs a paid provider account.
+- **Not tested for this release:** live data, AI-written text and Docker.
+
+## Tests
 
 ```bash
-cd frontend && npm install && npm run dev
+npm run typecheck
+npm test
 ```
 
-## Data and ethics
+There are 300 tests.
 
-TMR uses **publicly available records only**. It is intended as a lead-prioritization aid for licensed real-estate professionals, not for automated decisions about individuals. It should be used in line with fair-housing law and applicable privacy and consumer-protection rules, and it deliberately avoids protected-class attributes as model features.
+## How it was built
 
-## Roadmap
-
-- [ ] Port ingestion modules per public-records source
-- [ ] Port feature engineering and the feature registry
-- [ ] Train and version the LightGBM model
-- [ ] Nightly Celery rescoring pipeline
-- [ ] Dashboard: lead queue and score breakdowns
-- [ ] Calibration and fairness checks on model outputs
+I designed, directed and tested this project, and built it with AI coding tools.
 
 ## License
 
-[MIT](LICENSE)
+No open-source license. All rights reserved. You are welcome to read the code.

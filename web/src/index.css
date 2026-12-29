@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Cartographer design system — CSS variables mirror the Tailwind tokens so that
+  inline SVG fills/strokes (scatter, score bars, gauges) can read the same
+  palette. Colors carry meaning: ember = traditional, sage = creative, brass is
+  reserved strictly for live Deal Architect math.
+*/
+:root {
+  --paper: #f4efe6;
+  --surface: #fbf8f1;
+  --surface-raised: #ffffff;
+  --ink: #211c16;
+  --muted: #8a8275;
+  --hairline: #e4dccc;
+  --ember: #c45b28;
+  --sage: #5c7a53;
+  --brass: #c79a3a;
+  --danger: #a8341f;
+  --golden-wash: #eaf0e2;
+  --distress-wash: #f6e7dc;
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Every number, score, $, coordinate uses tabular mono. */
+  .tnum {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Evidence / brief prose: Fraunces italic. */
+  .evidence {
+    font-family: "Fraunces", Georgia, serif;
+    font-style: italic;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: "Fraunces", Georgia, serif;
+  }
+
+  /* Hairline rule used as the drafting-table separator. */
+  .rule {
+    border-color: var(--hairline);
+  }
+
+  /* Loading skeleton shimmer — a faint survey-ink sweep across the placeholder. */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--hairline);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    );
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+
+  /* Hide the native horizontal scrollbar on the leads table wrapper but keep it
+     scrollable (the gradient fades signal there's more). */
+  .scroll-fade {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Respect reduced motion — disable transitions/animations globally. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* MapLibre hover popup — restyled into the Cartographer paper idiom. The
+   library's default white/blue chrome is overridden so the popup reads as a
+   small survey card. */
+.tmr-map-popup .maplibregl-popup-content {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px 0 rgba(33, 28, 22, 0.12);
+  padding: 8px 10px;
+  font-family: "Inter", system-ui, sans-serif;
+}
+.tmr-map-popup .maplibregl-popup-tip {
+  border-top-color: var(--surface-raised);
+  border-bottom-color: var(--surface-raised);
+}
+.tmr-pop-addr {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.tmr-pop-scores {
+  margin-top: 3px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.tmr-pop-quad {
+  color: var(--muted);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* Thin scrollbars to keep the drafting-table look. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hairline);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

@@ -1,0 +1,10 @@
+node_modules
+web/node_modules
+web/dist
+/dist
+out
+.git
+.env
+*.log
+docs/research/*.json
+tests
