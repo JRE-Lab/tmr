@@ -1,0 +1,36 @@
+{
+  "name": "tmr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TMR — seller-intelligence pipeline for the Reno + 100-mile bi-state region",
+  "scripts": {
+    "slice": "tsx src/commands/run-slice.ts",
+    "county:washoe": "tsx src/commands/county-ingest.ts",
+    "preflight": "tsx src/commands/preflight.ts",
+    "hash-password": "tsx src/commands/hash-password.ts",
+    "serve": "tsx src/server/main.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.104.2",
+    "@fastify/static": "^11.0.0",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.2",
+    "fastify": "^5.8.5",
+    "fflate": "^0.8.3",
+    "postgres": "^3.4.9",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  }
+}

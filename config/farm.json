@@ -1,0 +1,15 @@
+{
+  "name": "Reno + 100-mile Region",
+  "state_scope": ["NV", "CA"],
+  "center": { "lat": 39.5296, "lng": -119.8138 },
+  "radiusMiles": 100,
+  "zips": [
+    "89509", "89511", "89519", "89523", "89502", "89512",
+    "89431", "89434", "89436", "89441", "89433",
+    "89701", "89703", "89706",
+    "89408", "89406", "89410", "89460", "89403", "96161", "89451"
+  ],
+  "highRiskZips": ["89511", "89451", "89413", "96161", "89441", "89410"],
+  "_note_zips": "Reno + 100mi region (Reno, Sparks, Spanish Springs, Sun Valley, Carson City, Fernley, Fallon, Gardnerville, Dayton, Truckee, Incline). Live should query by center+radiusMiles (BatchData geoLocationDistance) or the partner's real farm.",
+  "_note_highRiskZips": "TEMPORARY wildfire-risk proxy. Replace with real per-parcel risk (First Street / ATTOM); do not ship the proxy to production."
+}

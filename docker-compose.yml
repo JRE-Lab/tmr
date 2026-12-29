@@ -1,12 +1,50 @@
-# docker-compose.yml: Postgres and Redis for local development.
+# TMR — the web app and its Postgres database.
+# A web service (API + static dashboard) on port 3020 + a private
+# Postgres for durable runs/leads/outcome-labels.
 services:
-  db:
-    image: postgres:16
+  tmr-db:
+    image: postgres:16-alpine
+    container_name: tmr-db
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: tmr
-      POSTGRES_PASSWORD: tmr
-      POSTGRES_DB: tmr
-    ports: ["5432:5432"]
-  redis:
-    image: redis:7
-    ports: ["6379:6379"]
+      - POSTGRES_USER=tmr
+      # Override POSTGRES_PASSWORD in .env for any real data.
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-tmr_dev_pw}
+      - POSTGRES_DB=tmr
+    # No published port — only reachable on the compose network, never exposed on
+    # the host. Data persists in a named volume across restarts/redeploys.
+    volumes:
+      - tmr-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tmr -d tmr"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  tmr-web:
+    build: .
+    image: tmr-web
+    container_name: tmr-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3020:3020"
+    # Secrets / live config live in .env (chmod 600, gitignored): set
+    # AUTH_USERNAME / AUTH_PASSWORD_HASH / AUTH_SECRET there to turn on login,
+    # plus BATCHDATA_API_KEY, ANTHROPIC_API_KEY when going live, and a strong
+    # POSTGRES_PASSWORD. Optional so a fresh checkout with no .env still boots.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PORT=3020
+      - BATCHDATA_SANDBOX=true
+      # Durable persistence: the dashboard reuses runs across restarts and keeps
+      # outcome labels (the training data) in Postgres.
+      - DATABASE_URL=postgres://tmr:${POSTGRES_PASSWORD:-tmr_dev_pw}@tmr-db:5432/tmr
+      # ANTHROPIC_API_KEY intentionally unset -> deterministic offline prose.
+    depends_on:
+      tmr-db:
+        condition: service_healthy
+
+volumes:
+  tmr-pgdata:

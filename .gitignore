@@ -1,24 +1,9 @@
-# python
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
-.pytest_cache/
-.mypy_cache/
-build/
-dist/
-*.egg-info/
-# env / secrets
-.env
-.env.local
-# data / artifacts
-*.sqlite
-*.db
-artifacts/
-reports/*.md
-!reports/.gitkeep
-# os
-.DS_Store
-# node (frontend)
 node_modules/
+dist/
+out/
+.env
+*.log
+.DS_Store
+
+# Postgres backups (pg_dump output)
+backups/
