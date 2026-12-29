@@ -131,7 +131,7 @@ export function PropensityField({ points, onSelect }: Props) {
         y2={PLOT.y + PLOT.h}
         stroke={tokens.ember}
         strokeWidth={1.5}
-        {...drawAxis}
+        {...(drawAxis as object)}
       />
       <motion.line
         x1={PLOT.x}
@@ -140,7 +140,7 @@ export function PropensityField({ points, onSelect }: Props) {
         y2={PLOT.y}
         stroke={tokens.sage}
         strokeWidth={1.5}
-        {...drawAxis}
+        {...(drawAxis as object)}
       />
 
       {/* Golden-handcuffs label in its quadrant */}
